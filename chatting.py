@@ -123,7 +123,7 @@ def talk_with_me():
             response = model_instance.generate_content(prompt)
             reply = response.text.strip()
             
-            # If the reply is empy, provide a natural fallback message.
+            # If the reply is empty, provide a natural fallback message.
             if not reply:
                 reply = "I'm sorry, I didn't catch that. Could you tell me a bit more?"
             
