@@ -168,4 +168,4 @@ def change_vs_code_folder() -> None:
 
     except Exception as e:
         logger.error("Error in change_vs_code_folder: %s", str(e))
-        speak("An error occurred while changing the VS Code folder.")
+        speak("An error occurred while changing the VS Code folder.") 
