@@ -1,76 +1,28 @@
-import speech_recognition as sr
-import pyttsx3
-import cv2
+"""
+Miscellaneous utilities for Dobby Voice Assistant.
+Handles Wi-Fi toggle, wallpaper change, PDF reading, and Wikipedia summaries.
+"""
+
 import os
-import webbrowser
-import datetime
-import random
-import subprocess
-import requests
-import pyautogui
-import psutil
-import threading
-import time
-import json
 
+from common import speak
 
-import pyautogui
-import pytesseract
-from PIL import Image
-import google.generativeai as genai
-from collections import defaultdict
-from difflib import SequenceMatcher
-
-
-
-from selenium import webdriver
-from selenium.webdriver.common.by import By
-from selenium.webdriver.chrome.options import Options
-import pyperclip
-
-import comtypes
-from ctypes import POINTER, cast
-from comtypes import CLSCTX_ALL
-from pycaw.pycaw import AudioUtilities, IAudioEndpointVolume
-engine = pyttsx3.init()
-from common import speak, listen_command, CUSTOM_WORDS
 
 # ------------------- OPTIONAL LIBRARIES -------------------
-# For translation (if needed)
-try:
-    from googletrans import Translator
-    translator_available = True
-except ImportError:
-    translator_available = False
-
-# For Wikipedia summaries (if needed)
 try:
     import wikipedia
     wikipedia_available = True
 except ImportError:
     wikipedia_available = False
 
-# For reading PDFs (if needed)
 try:
     import PyPDF2
     pdf_available = True
 except ImportError:
     pdf_available = False
 
-# For Chat (requires OpenAI)
-try:
-    import openai
-    OPENAI_AVAILABLE = True
-except ImportError:
-    OPENAI_AVAILABLE = False
 
-
-
-# Set up Gemini API key
-genai.configure(api_key="AIzaSyBJ2t5hEXHrSlKXRL9e3-ILDdMdnMNqnTo")
-
-
-# (G) Toggle Wi-Fi
+# ------------------- WI-FI -------------------
 def toggle_wifi(enable=True):
     interface = "Wi-Fi"
     if enable:
@@ -80,7 +32,8 @@ def toggle_wifi(enable=True):
         speak("Disabling Wi-Fi.")
         os.system(f'netsh interface set interface "{interface}" disabled')
 
-# (H) Change Wallpaper
+
+# ------------------- WALLPAPER -------------------
 def change_wallpaper(image_path):
     if not os.path.exists(image_path):
         speak("Wallpaper image not found.")
@@ -89,7 +42,8 @@ def change_wallpaper(image_path):
     command = f'powershell.exe -command (Add-Type -MemberDefinition \'[DllImport("user32.dll")]public static extern int SystemParametersInfo(int uAction, int uParam, string lpvParam, int fuWinIni);\' -Name WallpaperChanger -Namespace WinAPI ) | Out-Null;[WinAPI.WallpaperChanger]::SystemParametersInfo(20, 0, "{image_path}", 0)'
     os.system(command)
 
-# (I) Read PDF
+
+# ------------------- PDF READER -------------------
 def read_pdf(pdf_path, start_page=1, end_page=None):
     if not pdf_available:
         speak("PDF reading not available. Install PyPDF2.")
@@ -110,7 +64,8 @@ def read_pdf(pdf_path, start_page=1, end_page=None):
     except Exception as e:
         speak(f"Error reading PDF: {e}")
 
-# (J) Wikipedia Summary
+
+# ------------------- WIKIPEDIA -------------------
 def wikipedia_summary(query, sentences=2):
     if not wikipedia_available:
         speak("Wikipedia feature not available. Install the 'wikipedia' library.")
@@ -120,4 +75,3 @@ def wikipedia_summary(query, sentences=2):
         speak(result)
     except Exception as e:
         speak(f"Error fetching Wikipedia summary: {e}")
-

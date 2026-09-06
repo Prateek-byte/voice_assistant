@@ -1,72 +1,54 @@
-import speech_recognition as sr
-import pyttsx3
-import cv2
+"""
+System core utilities for Dobby Voice Assistant.
+Handles screenshots, system info, notes, reminders, volume, and misc system tools.
+"""
+
 import os
-import webbrowser
 import datetime
-import random
 import subprocess
-import requests
+import threading
+
 import pyautogui
 import psutil
-import threading
-import time
-import json
 
-import pyautogui
-import pytesseract
-from PIL import Image
-import google.generativeai as genai
-from collections import defaultdict
-from difflib import SequenceMatcher
+from common import speak, listen_command
 
 
-
-from selenium import webdriver
-from selenium.webdriver.common.by import By
-from selenium.webdriver.chrome.options import Options
-import pyperclip
-
-import comtypes
-from ctypes import POINTER, cast
-from comtypes import CLSCTX_ALL
-from pycaw.pycaw import AudioUtilities, IAudioEndpointVolume
-engine = pyttsx3.init()
-from common import speak, listen_command, CUSTOM_WORDS
-
+# ------------------- SCREENSHOT -------------------
 def take_screenshot():
-    screenshots_folder = os.path.join(os.environ['USERPROFILE'], 'Desktop', 'Screenshots')
-    os.makedirs(screenshots_folder, exist_ok=True)
+    from config import SCREENSHOTS_FOLDER
+    os.makedirs(SCREENSHOTS_FOLDER, exist_ok=True)
     timestamp = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
     filename = f"screenshot_{timestamp}.png"
-    file_path = os.path.join(screenshots_folder, filename)
-    
+    file_path = os.path.join(SCREENSHOTS_FOLDER, filename)
+
     # Capture the screenshot using pyautogui and save it
     screenshot = pyautogui.screenshot()
     screenshot.save(file_path)
-    
+
     # Attempt to copy the screenshot to the clipboard
     try:
         from io import BytesIO
         import win32clipboard
-        
+
         # Convert the screenshot to BMP format in memory
         output = BytesIO()
         screenshot.convert("RGB").save(output, "BMP")
         data = output.getvalue()[14:]  # BMP header must be stripped
         output.close()
-        
+
         # Open the clipboard, clear it, and set the image data
         win32clipboard.OpenClipboard()
         win32clipboard.EmptyClipboard()
         win32clipboard.SetClipboardData(win32clipboard.CF_DIB, data)
         win32clipboard.CloseClipboard()
-        
+
         speak(f"Screenshot taken, saved as {file_path}, and copied to clipboard.")
     except Exception as e:
         speak(f"Screenshot taken and saved as {file_path}, but failed to copy to clipboard. Error: {e}")
 
-# 14) SYSTEM INFO (Battery, CPU, Memory, Disk, Network)
+
+# ------------------- SYSTEM INFO -------------------
 def get_battery_level():
     try:
         battery = psutil.sensors_battery()
@@ -74,7 +56,7 @@ def get_battery_level():
             speak(f"Your battery level is {battery.percent} percent.")
         else:
             speak("Couldn't retrieve battery info.")
-    except:
+    except Exception:
         speak("Error retrieving battery info.")
 
 def get_cpu_usage():
@@ -99,16 +81,17 @@ def get_network_usage():
     recv_mb = round(counters.bytes_recv / (1024**2), 2)
     speak(f"You have sent {sent_mb}MB and received {recv_mb}MB of data.")
 
-# 15) NOTES & REMINDERS
+
+# ------------------- NOTES & REMINDERS -------------------
 def take_note():
+    from config import NOTES_FOLDER
     speak("What would you like me to note down?")
     note = listen_command(timeout=10, phrase_time_limit=10)
     if note:
-        notes_folder = os.path.join(os.environ['USERPROFILE'], 'Desktop', 'Notes')
-        os.makedirs(notes_folder, exist_ok=True)
+        os.makedirs(NOTES_FOLDER, exist_ok=True)
         timestamp = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
         filename = f"note_{timestamp}.txt"
-        file_path = os.path.join(notes_folder, filename)
+        file_path = os.path.join(NOTES_FOLDER, filename)
         with open(file_path, 'w', encoding='utf-8') as f:
             f.write(note)
         speak("I've saved your note.")
@@ -126,7 +109,7 @@ def set_reminder():
     try:
         minutes = float(time_text)
         seconds = minutes * 60
-    except:
+    except (ValueError, TypeError):
         speak("I didn't catch the time properly.")
         return
 
@@ -137,7 +120,8 @@ def set_reminder():
     timer.start()
     speak(f"Reminder set for {minutes} minutes from now.")
 
-# 16) VOLUME CONTROL
+
+# ------------------- VOLUME CONTROL -------------------
 def volume_up():
     pyautogui.press("volumeup")
     speak("Increasing volume.")
@@ -154,17 +138,19 @@ def unmute_volume():
     pyautogui.press("volumemute")
     speak("Volume unmuted.")
 
-# 17) OPEN SPECIFIC FOLDER ON DESKTOP
+
+# ------------------- FOLDER OPERATIONS -------------------
 def open_specific_folder(folder_name):
-    folder_path = os.path.join(os.environ['USERPROFILE'], 'Desktop', folder_name)
-    if os.path.exists(folder_path):
-        os.startfile(folder_path)
+    from config import DESKTOP_PATH
+    folder_path = DESKTOP_PATH / folder_name
+    if folder_path.exists():
+        os.startfile(str(folder_path))
         speak(f"Opening folder {folder_name}.")
     else:
         speak(f"Folder {folder_name} not found on your desktop.")
 
 
-# 18) MISC. SYSTEM TOOLS
+# ------------------- MISC SYSTEM TOOLS -------------------
 def open_command_prompt():
     os.system("start cmd")
     speak("Opening Command Prompt.")
@@ -173,14 +159,12 @@ def open_ms_paint():
     try:
         os.startfile("mspaint.exe")
         speak("Opening MS Paint.")
-    except Exception as e:
+    except Exception:
         speak("I encountered an error opening MS Paint.")
 
 def open_powershell():
     os.system("start powershell")
     speak("Opening PowerShell.")
-
-
 
 def open_control_panel():
     os.system("control.exe")

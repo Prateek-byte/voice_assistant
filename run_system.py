@@ -1,40 +1,34 @@
-import speech_recognition as sr
-import pyttsx3
-import cv2
+"""
+System runner utilities for Dobby Voice Assistant.
+Handles app launching, camera, power management, and basic system operations.
+"""
+
 import os
-import webbrowser
-import datetime
 import random
 import subprocess
-import requests
-import pyautogui
-import psutil
-import threading
 import time
-import json
+import webbrowser
 
+import cv2
 import pyautogui
-import pytesseract
-from PIL import Image
-import google.generativeai as genai
-from collections import defaultdict
-from difflib import SequenceMatcher
+
+from common import speak, listen_command
+
+# ------------------- MEDIA CONTROLS -------------------
+def play_pause_media():
+    pyautogui.press('playpause')
+    speak("Toggled media playback.")
+
+def next_track():
+    pyautogui.press('nexttrack')
+    speak("Skipping to next track.")
+
+def prev_track():
+    pyautogui.press('prevtrack')
+    speak("Playing previous track.")
 
 
-
-from selenium import webdriver
-from selenium.webdriver.common.by import By
-from selenium.webdriver.chrome.options import Options
-import pyperclip
-
-import comtypes
-from ctypes import POINTER, cast
-from comtypes import CLSCTX_ALL
-from pycaw.pycaw import AudioUtilities, IAudioEndpointVolume
-engine = pyttsx3.init()
-from common import speak, listen_command, CUSTOM_WORDS
-
-# 1) CAMERA WITH PHOTO CAPTURE
+# ------------------- CAMERA -------------------
 def open_camera():
     cap = cv2.VideoCapture(0)
     if not cap.isOpened():
@@ -62,17 +56,19 @@ def open_camera():
     cv2.destroyAllWindows()
     speak("Camera closed.")
 
-# 2) CREATE FOLDER ON DESKTOP
+
+# ------------------- FOLDER CREATION -------------------
 def create_folder_on_desktop(folder_name):
-    desktop_path = os.path.join(os.environ['USERPROFILE'], 'Desktop')
-    folder_path = os.path.join(desktop_path, folder_name)
-    if not os.path.exists(folder_path):
-        os.makedirs(folder_path)
+    from config import DESKTOP_PATH
+    folder_path = DESKTOP_PATH / folder_name
+    if not folder_path.exists():
+        folder_path.mkdir(parents=True)
         speak(f"Folder named {folder_name} has been created on your desktop.")
     else:
         speak(f"A folder named {folder_name} already exists on your desktop.")
 
-# 3) SING A SONG (Random YouTube link)
+
+# ------------------- SONGS -------------------
 def sing_a_song():
     songs = [
         "https://www.youtube.com/watch?v=p_eq98EINOI&list=RDMMp_eq98EINOI&start_radio=1",
@@ -89,40 +85,50 @@ def sing_a_song():
     webbrowser.open(url)
     speak("Here is a song for you. Enjoy!")
 
-# 4) CLOSE ALL RUNNING APPS (Destructive)
+
+# ------------------- SYSTEM POWER -------------------
 def close_all_apps():
     speak("Closing all running apps. Please wait.")
     os.system('taskkill /F /FI "STATUS eq RUNNING"')
 
-# 5) SYSTEM SLEEP
 def system_sleep():
     speak("Putting the system to sleep.")
     os.system("rundll32.exe powrprof.dll,SetSuspendState 0,1,0")
 
-# 6) SYSTEM SHUTDOWN
 def system_shutdown():
     speak("Scheduling shutdown in 5 seconds and closing all running apps.")
     os.system("shutdown /s /t 5")
     os.system('taskkill /F /FI "STATUS eq RUNNING"')
 
+def refresh_pc():
+    # Simulate pressing the F5 key to refresh the current active window/desktop
+    pyautogui.press('f5')
+    speak("Refreshing your PC.")
+
+
+# ------------------- TAB/WINDOW -------------------
 def switch_tab():
-    # Simulate Alt+Tab by pressing and releasing the keys
     pyautogui.hotkey('alt', 'tab')
     speak("Switching tab.")
 
-# 7) OPEN COMMON APPS
+def lock_pc():
+    speak("Locking the PC.")
+    os.system("rundll32.exe user32.dll,LockWorkStation")
+
+
+# ------------------- APP LAUNCHERS -------------------
 def open_chrome():
-    chrome_path = r"C:\Program Files\Google\Chrome\Application\chrome.exe"
-    if os.path.exists(chrome_path):
-        os.startfile(chrome_path)
+    from config import CHROME_PATH
+    if CHROME_PATH.exists():
+        os.startfile(str(CHROME_PATH))
         speak("Opening Google Chrome.")
     else:
         speak("Chrome not found.")
 
 def open_brave():
-    brave_path = r"C:\Program Files\BraveSoftware\Brave-Browser\Application\brave.exe"
-    if os.path.exists(brave_path):
-        os.startfile(brave_path)
+    from config import BRAVE_PATH
+    if BRAVE_PATH.exists():
+        os.startfile(str(BRAVE_PATH))
         speak("Opening Brave browser.")
     else:
         speak("Brave browser not found.")
@@ -165,11 +171,29 @@ def open_settings():
     os.system("start ms-settings:")
     speak("Opening Settings.")
 
-def lock_pc():
-    speak("Locking the PC.")
-    os.system("rundll32.exe user32.dll,LockWorkStation")
-
-def refresh_pc():
-    # Simulate pressing the F5 key to refresh the current active window/desktop
-    pyautogui.press('f5')
-    speak("Refreshing your PC.")
+def smart_launch_app(app_name):
+    """Dynamically search Windows Start Menu for the app and launch it."""
+    speak(f"Searching for {app_name}...")
+    
+    start_menu_paths = [
+        os.path.join(os.environ.get('PROGRAMDATA', 'C:\\ProgramData'), 'Microsoft', 'Windows', 'Start Menu', 'Programs'),
+        os.path.join(os.environ.get('APPDATA', ''), 'Microsoft', 'Windows', 'Start Menu', 'Programs')
+    ]
+    
+    for base_path in start_menu_paths:
+        if not os.path.exists(base_path):
+            continue
+            
+        for root, _, files in os.walk(base_path):
+            for file in files:
+                if file.endswith('.lnk') and app_name.lower() in file.lower():
+                    filepath = os.path.join(root, file)
+                    try:
+                        os.startfile(filepath)
+                        speak(f"Opening {file.replace('.lnk', '')}.")
+                        return True
+                    except Exception as e:
+                        print(f"[DOBBY] Error launching {filepath}: {e}")
+    
+    speak(f"I couldn't find an application named {app_name} installed on your system.")
+    return False

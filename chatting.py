@@ -1,48 +1,23 @@
-import speech_recognition as sr
-import pyttsx3
-import cv2
+"""
+Conversational chat module for Dobby Voice Assistant.
+Provides a friendly AI-powered conversation using Gemini.
+"""
+
 import os
-import webbrowser
-import datetime
-import random
-import subprocess
-import requests
-import pyautogui
-import psutil
-import threading
-import time
 import json
 
-
-import pyautogui
-import pytesseract
-from PIL import Image
-import google.generativeai as genai
-from collections import defaultdict
-from difflib import SequenceMatcher
+from common import speak, listen_command
+from config import gemini_client, GEMINI_MODEL, PERSONAL_INFO_FILE
 
 
-
-from selenium import webdriver
-from selenium.webdriver.common.by import By
-from selenium.webdriver.chrome.options import Options
-import pyperclip
-
-import comtypes
-from ctypes import POINTER, cast
-from comtypes import CLSCTX_ALL
-from pycaw.pycaw import AudioUtilities, IAudioEndpointVolume
-engine = pyttsx3.init()
-from common import speak, listen_command, CUSTOM_WORDS
-PERSONAL_INFO_FILE = os.path.join(os.environ['USERPROFILE'], 'Desktop', 'personal_info.json')
-
+# ------------------- PERSONAL INFO -------------------
 def load_personal_info():
     if os.path.exists(PERSONAL_INFO_FILE):
         try:
             with open(PERSONAL_INFO_FILE, 'r', encoding='utf-8') as f:
                 info = json.load(f)
             return info
-        except:
+        except (json.JSONDecodeError, IOError):
             return {}
     return {}
 
@@ -50,9 +25,8 @@ def save_personal_info(info):
     try:
         with open(PERSONAL_INFO_FILE, 'w', encoding='utf-8') as f:
             json.dump(info, f)
-    except Exception as e:
+    except Exception:
         speak("Error saving personal info.")
-
 
 def ensure_personal_info():
     info = load_personal_info()
@@ -69,11 +43,12 @@ def ensure_personal_info():
     return info
 
 
+# ------------------- CHAT MODE -------------------
 def talk_with_me():
-    # Use Gemini API instead of OpenAI ChatCompletion
+    """Interactive conversation mode using Gemini AI."""
     info = ensure_personal_info()
     name = info.get("name", "friend")
-    
+
     # Friendly and human-like system greeting
     system_message = (
         f"Hi {name}, I'm here to chat with you as a friendly companion. "
@@ -81,26 +56,26 @@ def talk_with_me():
         "If you ever want to end our conversation, just say 'exit chat'."
     )
     speak(system_message)
-    
+
     # Start with an initial system message in the conversation history
     conversation_history = [
         {"role": "system", "content": system_message}
     ]
-    
+
     while True:
         # Reduced timeout and phrase limit to 8 seconds for a snappier conversation
         user_input = listen_command(timeout=8, phrase_time_limit=8)
-        
+
         if not user_input:
             speak("I didn't quite catch that. Could you say it again?")
             continue
-        
+
         if user_input.lower() in ["exit chat", "quit chat", "stop chatting"]:
             speak("Alright, it was great talking with you. Take care!")
             break
-        
+
         conversation_history.append({"role": "user", "content": user_input})
-        
+
         # Build a conversation prompt with a focus on a natural, human-like tone.
         prompt = (
             "You are a warm, empathetic, and down-to-earth conversational partner. "
@@ -115,18 +90,19 @@ def talk_with_me():
             elif message["role"] == "assistant":
                 prompt += "Assistant: " + message["content"] + "\n"
         prompt += "Assistant:"  # Signal for the assistant's reply
-        
+
         try:
-            # Create a Gemini model instance
-            model_instance = genai.GenerativeModel(model_name="models/gemini-1.5-pro-latest")
-            # Pass the prompt as a positional argument
-            response = model_instance.generate_content(prompt)
+            # Use the shared Gemini client (new SDK)
+            response = gemini_client.models.generate_content(
+                model=GEMINI_MODEL,
+                contents=prompt
+            )
             reply = response.text.strip()
-            
+
             # If the reply is empty, provide a natural fallback message.
             if not reply:
                 reply = "I'm sorry, I didn't catch that. Could you tell me a bit more?"
-            
+
             conversation_history.append({"role": "assistant", "content": reply})
             speak(reply)
         except Exception as e:

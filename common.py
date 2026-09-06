@@ -1,51 +1,31 @@
+"""
+Common utilities for Dobby Voice Assistant.
+Provides speak() and listen_command() used by all modules.
+"""
+
 import speech_recognition as sr
 import pyttsx3
-import cv2
-import os
-import webbrowser
-import datetime
-import random
-import subprocess
-import requests
-import pyautogui
-import psutil
-import threading
-import time
-import json
 
-import pyautogui
-import pytesseract
-from PIL import Image
-import google.generativeai as genai
-from collections import defaultdict
-from difflib import SequenceMatcher
+from config import CUSTOM_WORDS, LISTEN_TIMEOUT, PHRASE_TIME_LIMIT
 
+# ------------------- TTS ENGINE SINGLETON -------------------
+_engine = None
 
-
-from selenium import webdriver
-from selenium.webdriver.common.by import By
-from selenium.webdriver.chrome.options import Options
-import pyperclip
-
-import comtypes
-from ctypes import POINTER, cast
-from comtypes import CLSCTX_ALL
-from pycaw.pycaw import AudioUtilities, IAudioEndpointVolume
-engine = pyttsx3.init()
-
-CUSTOM_WORDS = {
-    "chat g p t": "chatgpt",
-    "chat gpt":   "chatgpt",
-    "code forces": "codeforces",
-    "code force":  "codeforces",
-}
+def _get_engine():
+    """Get or create the singleton TTS engine."""
+    global _engine
+    if _engine is None:
+        _engine = pyttsx3.init()
+    return _engine
 
 def speak(text):
-    engine = pyttsx3.init()
+    """Speak the given text using the singleton TTS engine."""
+    engine = _get_engine()
     engine.say(text)
     engine.runAndWait()
 
-def listen_command(timeout=5, phrase_time_limit=5):
+def listen_command(timeout=LISTEN_TIMEOUT, phrase_time_limit=PHRASE_TIME_LIMIT):
+    """Listen for a voice command and return it as lowercase text."""
     r = sr.Recognizer()
     with sr.Microphone() as source:
         print(f"Listening... (timeout: {timeout}s, phrase time limit: {phrase_time_limit}s)")
