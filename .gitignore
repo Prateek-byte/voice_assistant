@@ -24,3 +24,7 @@ Desktop.ini
 
 # Logs
 *.log
+
+# Dobby data files (personal data)
+user_memory.json
+workflows.json

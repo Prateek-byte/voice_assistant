@@ -10,17 +10,15 @@ from dotenv import load_dotenv
 # Load environment variables from .env file
 load_dotenv(os.path.join(os.path.dirname(os.path.abspath(__file__)), '.env'))
 
-# ------------------- API KEYS -------------------
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "")
 OPENAI_API_KEY = os.getenv("OPENAI_API_KEY", "")
 
 # ------------------- GEMINI CLIENT -------------------
-# Single shared Gemini client instance (new SDK)
 from google import genai
 gemini_client = genai.Client(api_key=GEMINI_API_KEY)
 
 # Default Gemini model
-GEMINI_MODEL = "gemini-2.0-flash"
+GEMINI_MODEL = "gemini-3.6-flash"
 
 # ------------------- PATHS -------------------
 BASE_DIR = Path(os.path.dirname(os.path.abspath(__file__)))
@@ -57,5 +55,5 @@ CUSTOM_WORDS = {
 
 # New Feature Configurations
 TODO_FILE = BASE_DIR / "todo.json"
-DEFAULT_CITY = "New York"
-NEWS_RSS_URL = "https://news.google.com/rss"
+DEFAULT_CITY = "Lucknow"
+NEWS_RSS_URL = "https://news.google.com/rss?hl=en-IN&gl=IN&ceid=IN:en"
