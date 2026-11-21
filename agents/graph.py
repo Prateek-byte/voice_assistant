@@ -88,6 +88,11 @@ ERROR HANDLING:
 - For example, if open_chrome fails, try smart_launch_app with "Chrome".
 - If you've tried multiple approaches and still failed, apologize gracefully.
 
+CRITICAL DECISIONS & HUMAN CONFIRMATION (HITL):
+- Critical, destructive, or system-altering actions (e.g., shutting down or sleeping the PC, locking the workstation, closing windows or apps, emptying the recycle bin, wiping to-do tasks, deleting workflows, forgetting memories, turning off Wi-Fi, or changing wallpaper) are protected by a Human-in-the-Loop approval gate.
+- When the user asks for any of these actions, call the corresponding tool directly — the system will automatically pause and ask the user for permission before executing it.
+- If the user denies permission, the action is safely cancelled. Acknowledge the cancellation respectfully and never try to force or bypass the cancelled action.
+
 IDENTITY:
 - Your name is Dobby.
 - You were created by Prateek Mishra, a Computer Science Engineer and AI/ML enthusiast.
@@ -292,16 +297,18 @@ def error_handler_node(state: AgentState) -> dict:
 
 
 def human_approval_node(state: AgentState) -> dict:
-    """Intercepts sensitive tool calls and asks the user for voice confirmation.
+    """Intercepts critical/sensitive tool calls and asks the user for confirmation.
 
-    If the user says 'yes', the tool call proceeds.
-    If the user says anything else, the action is cancelled.
+    Supports Voice, GUI buttons, GUI text entry, and Terminal confirmation.
+    If confirmed, the tool call proceeds to tool_executor.
+    If denied or timed out, the sensitive action is cancelled.
     """
-    from common import speak, listen_command
+    from agents.sensitive import SENSITIVE_TOOLS, format_critical_decision, request_human_permission
+    from common import speak
 
     last_message = state["messages"][-1]
     if not hasattr(last_message, "tool_calls") or not last_message.tool_calls:
-        return {}
+        return {"needs_confirmation": False, "pending_tool_call": None}
 
     # Find the sensitive tool call(s).
     sensitive_calls = [
@@ -314,40 +321,60 @@ def human_approval_node(state: AgentState) -> dict:
     ]
 
     if not sensitive_calls:
-        return {}
+        return {"needs_confirmation": False, "pending_tool_call": None}
 
-    # Describe what we're about to do and ask for confirmation.
-    action_names = ", ".join(tc["name"].replace("_", " ") for tc in sensitive_calls)
-    speak(f"I'm about to perform a sensitive action: {action_names}. Do you want me to proceed? Say yes or no.")
+    # Format human-readable descriptions of all pending critical decisions
+    descriptions = [
+        format_critical_decision(tc["name"], tc.get("args"))
+        for tc in sensitive_calls
+    ]
+    action_text = ", and ".join(descriptions)
 
-    confirmation = listen_command(timeout=8, phrase_time_limit=5)
-    if confirmation and any(word in confirmation.lower() for word in ["yes", "yeah", "yep", "sure", "go ahead", "do it", "confirm", "proceed"]):
-        speak("Confirmed. Proceeding.")
-        # Return state unchanged — let the tool executor handle all calls.
-        return {}
+    # Ask the user for permission across Voice, GUI, and Console
+    is_approved = request_human_permission(action_text)
+
+    if is_approved:
+        speak("Permission granted. Proceeding with execution.")
+        return {
+            "needs_confirmation": False,
+            "pending_tool_call": None,
+        }
     else:
-        speak("Action cancelled.")
+        speak("Action cancelled. Permission was not granted.")
+
         # Remove the sensitive tool calls by creating cancellation ToolMessages.
         cancel_messages = []
         for tc in sensitive_calls:
+            desc = format_critical_decision(tc["name"], tc.get("args"))
             cancel_messages.append(
                 ToolMessage(
-                    content=f"Action '{tc['name']}' was cancelled by the user.",
+                    content=f"Action '{tc['name']}' ({desc}) was CANCELLED by the user. Do not re-attempt.",
                     tool_call_id=tc["id"],
                 )
             )
 
         if safe_calls:
+            # Reissue an AIMessage with only the non-sensitive calls
             new_ai_msg = AIMessage(
                 content=last_message.content,
                 tool_calls=safe_calls,
             )
-            return {"messages": cancel_messages + [new_ai_msg]}
+            return {
+                "messages": cancel_messages + [new_ai_msg],
+                "needs_confirmation": False,
+                "pending_tool_call": None,
+            }
         else:
+            cancel_summary = f"Action cancelled: permission was not granted to {action_text}."
             cancel_messages.append(
-                AIMessage(content="Understood, I've cancelled that action.")
+                AIMessage(content=cancel_summary)
             )
-            return {"messages": cancel_messages}
+            return {
+                "messages": cancel_messages,
+                "needs_confirmation": False,
+                "pending_tool_call": None,
+                "response": cancel_summary,
+            }
 
 
 # =====================================================================

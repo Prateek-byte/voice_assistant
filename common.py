@@ -41,15 +41,23 @@ def _get_engine():
     """Get or create the singleton TTS engine."""
     global _engine
     if _engine is None:
-        _engine = pyttsx3.init()
+        try:
+            _engine = pyttsx3.init()
+        except Exception as e:
+            print(f"[TTS WARNING] Failed to initialize pyttsx3: {e}")
+            _engine = None
     return _engine
 
 def speak(text):
     """Speak the given text using the singleton TTS engine."""
     _emit_ui("DOBBY", text)
-    engine = _get_engine()
-    engine.say(text)
-    engine.runAndWait()
+    try:
+        engine = _get_engine()
+        if engine:
+            engine.say(text)
+            engine.runAndWait()
+    except Exception as e:
+        print(f"[TTS WARNING] Speech playback failed: {e}")
 
 # ------------------- SPEECH RECOGNIZER SINGLETON -------------------
 # Creating a new Recognizer + recalibrating ambient noise on *every*

@@ -75,7 +75,45 @@ class DobbyGUI(ctk.CTk):
         self.chat_textbox.tag_config("dobby", foreground="#32CD32") # Lime Green
         self.chat_textbox.tag_config("error", foreground="#FF4500") # Orange Red
         self.chat_textbox.tag_config("system", foreground="#808080")# Gray
-        
+        self.chat_textbox.tag_config("warning", foreground="#FFA500")# Amber / Warning
+
+        # --- Approval Banner / Action Buttons (Hidden by default) ---
+        self.approval_frame = ctk.CTkFrame(self.main_frame, fg_color="#2b2005", border_color="#d39e00", border_width=1, corner_radius=8)
+        self.approval_frame.grid_columnconfigure(0, weight=1)
+
+        self.approval_label = ctk.CTkLabel(
+            self.approval_frame, 
+            text="⚠️ Permission Required: Dobby wants to perform a critical action.",
+            text_color="#ffc107",
+            font=ctk.CTkFont(size=13, weight="bold"),
+            anchor="w",
+            wraplength=450
+        )
+        self.approval_label.grid(row=0, column=0, padx=15, pady=(10, 5), sticky="w")
+
+        self.approval_btn_frame = ctk.CTkFrame(self.approval_frame, fg_color="transparent")
+        self.approval_btn_frame.grid(row=1, column=0, padx=15, pady=(0, 10), sticky="w")
+
+        self.approve_button = ctk.CTkButton(
+            self.approval_btn_frame, 
+            text="✓ Approve", 
+            fg_color="#28a745", 
+            hover_color="#218838", 
+            width=110, 
+            command=self.on_approve_click
+        )
+        self.approve_button.grid(row=0, column=0, padx=(0, 10))
+
+        self.deny_button = ctk.CTkButton(
+            self.approval_btn_frame, 
+            text="✗ Deny", 
+            fg_color="#dc3545", 
+            hover_color="#c82333", 
+            width=110, 
+            command=self.on_deny_click
+        )
+        self.deny_button.grid(row=0, column=1)
+
         # --- Input Area ---
         self.input_frame = ctk.CTkFrame(self.main_frame, fg_color="transparent")
         self.input_frame.grid(row=1, column=0, padx=20, pady=(0, 20), sticky="ew")
@@ -128,6 +166,28 @@ class DobbyGUI(ctk.CTk):
             
         elif event_type == "ERROR":
             self.append_chat("Error: " + message, "error")
+
+        elif event_type == "APPROVAL_REQUEST":
+            self.approval_label.configure(text=f"⚠️ Permission Required: Dobby wants to {message}.")
+            self.approval_frame.grid(row=1, column=0, padx=20, pady=(0, 10), sticky="ew")
+            self.input_frame.grid(row=2, column=0, padx=20, pady=(0, 20), sticky="ew")
+            self.append_chat(f"⚠️ [PERMISSION REQUIRED] Dobby wants to {message}.\nClick Approve / Deny, or say / type 'yes' or 'no'.", "warning")
+
+        elif event_type == "APPROVAL_RESOLVED":
+            self.approval_frame.grid_forget()
+            self.input_frame.grid(row=1, column=0, padx=20, pady=(0, 20), sticky="ew")
+
+    def on_approve_click(self):
+        dobby.gui_command_queue.put("yes")
+        self.append_chat("You: [Clicked Approve]", "user")
+        self.approval_frame.grid_forget()
+        self.input_frame.grid(row=1, column=0, padx=20, pady=(0, 20), sticky="ew")
+
+    def on_deny_click(self):
+        dobby.gui_command_queue.put("no")
+        self.append_chat("You: [Clicked Deny]", "user")
+        self.approval_frame.grid_forget()
+        self.input_frame.grid(row=1, column=0, padx=20, pady=(0, 20), sticky="ew")
 
     def append_chat(self, text, tag):
         self.chat_textbox.configure(state="normal")

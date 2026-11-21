@@ -8,7 +8,7 @@ from io import BytesIO
 from PIL import Image
 
 # Set your Gemini API key
-genai.configure(api_key="AIzaSyCcH8jUHGITw7NEHqGwsjJhNR3OB5FnlxU")
+genai.configure(api_key="")
 
 # Config
 SCROLL_PAUSE = 1

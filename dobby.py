@@ -25,11 +25,11 @@ from common import speak, listen_command
 from memory import memory
 import output
 
-from agents.graph import build_graph, run_agent_turn
-
 # For GUI integration
 gui_command_queue = queue.Queue()
 stop_event = threading.Event()
+
+from agents.graph import build_graph, run_agent_turn
 
 # ── Idle auto-sleep: only sleep after this many seconds of no commands ──
 AUTO_SLEEP_SECONDS = 60 * 60  # 1 hour
@@ -85,6 +85,7 @@ def process_command(command, agent_graph):
                 "Delivered", "Reported", "Wi-Fi", "System", "PC",
                 "Current window", "Recycle", "All apps", "Finished",
                 "Looked up", "Calculated", "Translated", "Wallpaper",
+                "Action cancelled", "Permission",
             )
             if not response.startswith(_TOOL_PREFIXES):
                 speak(response)
