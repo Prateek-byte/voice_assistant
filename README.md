@@ -1,45 +1,49 @@
-<div align="center">
-  <img src="https://img.icons8.com/color/120/000000/bot.png" alt="Dobby AI Logo"/>
-  <h1>Dobby: Agentic AI Voice Assistant</h1>
-  <p><em>Next-Generation Jarvis-like Desktop Assistant powered by LangGraph & Google Gemini</em></p>
+# Dobby | Hindi and English voice assistant for Windows
 
-  [![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/)
-  [![LangChain](https://img.shields.io/badge/Built_with-LangChain-white.svg)](https://langchain.com/)
-  [![Gemini](https://img.shields.io/badge/Powered_by-Google_Gemini-orange.svg)](https://ai.google.dev/)
-  [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](https://opensource.org/licenses/MIT)
-</div>
+We built Dobby to make everyday computer tasks easier for **native Hindi speakers**. Our goal is to let people speak to their computer in Hindi, English or a natural mix of both, often called **Hinglish**. Someone who says “Chrome खोल दो” should be able to open the browser without learning a fixed English command.
 
----
+## How one word changes a command
 
-## 🌌 Introduction: The Paradigm Shift
+Imagine someone adjusting their screen during a video call.
 
-Historically, voice assistants relied on rigid, deterministic `if-else` branching. Dobby represents a fundamental transformation. Built on **LangGraph** and **LangChain**, Dobby is now a true **Agentic AI System**. 
+> स्क्रीन की brightness पचास प्रतिशत कर दो, पर आवाज़ मत बदलना।
+>
+> Set the screen brightness to 50%, but don’t change the volume.
 
-Instead of searching for hardcoded trigger words, Dobby uses a Large Language Model (Google Gemini 3.6 Flash) as its "Brain." It comprehends intent autonomously, reasons about the necessary steps, and dynamically invokes over 90 modular Python tools to achieve the desired outcome. All of this operates seamlessly within a responsive, multi-threaded Desktop GUI built with CustomTkinter.
+A correct response would change only the brightness. The word **मत** tells Dobby to leave the volume alone. A transcript that drops it could lead the assistant to change two settings when the speaker asked it to change just one.
 
-## 🚀 Core Features & Agentic Capabilities
+A natural Hindi reply after a successful adjustment would be **“स्क्रीन की ब्राइटनेस 50% कर दी है। आवाज़ वैसी ही है।”** It confirms both parts of the request.
 
-Dobby goes far beyond simple web searches and timers. It utilizes eight advanced features to act as a fully autonomous agent:
+## What works today
 
-*   **🧠 Persistent Long-Term Memory**: Uses a custom local JSON store. Dobby remembers your preferences (e.g., "My favorite browser is Brave") and dynamically injects them into its system prompt across sessions.
-*   **🧩 Autonomous Task Planning**: For complex requests (e.g., *"Set up my coding environment"*), Dobby announces a multi-step plan verbally before executing it.
-*   **🛠️ Parallel Tool Execution**: Dobby can execute multiple independent tools concurrently via a `ThreadPoolExecutor` (e.g., *"Tell me the time and check my battery"* runs simultaneously, halving the wait time).
-*   **🩹 Self-Healing Error Recovery**: If a tool fails (e.g., a file isn't found), the graph routes back to the Supervisor LLM with the error stack trace, allowing Dobby to autonomously try an alternative approach.
-*   **👁️ Screen & Image Understanding**: Dobby utilizes Gemini's multimodal vision capabilities. Ask *"What's on my screen?"* or *"Read this error message,"* and Dobby will take a screenshot and analyze it.
-*   **⚙️ Workflow Macros**: Create custom workflows via voice. Create a "Start Work" routine that opens Slack, launches VS Code, and reads the news.
-*   **📚 Note RAG (Retrieval-Augmented Generation)**: Dobby indexes your local notes. Ask *"What did I note about my project last week?"* to get a conversational summary.
-*   **🗜️ Smart Context Summarization**: Dobby compresses older conversation history in the background to maintain an infinite memory window while keeping token costs low.
-*   **🛡️ Human-in-the-Loop (HITL)**: Highly destructive tools (e.g., shutting down the PC, deleting files) trigger a voice confirmation prompt to ensure your system remains safe.
+Dobby accepts microphone input and typed commands. Its translation tool can translate text into Hindi, and the desktop interface displays replies as text and reads them aloud.
 
-## 🛠️ The Technology Stack
+**Hindi and Hinglish voice interaction is in development.** The microphone currently uses the speech recognizer’s default language setting. Pronunciation depends on the installed system voice. To evaluate a Hindi command independently of microphone recognition, paste it into the text box and select **Send**.
 
-*   **LLM Engine:** Google Gemini (3.6 Flash)
-*   **Agent Framework:** LangGraph & LangChain
-*   **GUI / Frontend:** CustomTkinter (Multi-threaded queue architecture)
-*   **Voice I/O:** `SpeechRecognition` (Microphone) & `pyttsx3` (Offline TTS)
-*   **Desktop Automation:** `pyautogui`, `psutil`, `pycaw`, `wmi`
+## Language review examples
 
-## 📦 Installation & Setup
+These are sample review cases for evaluating the assistant. The expected behavior describes what to check during a test.
+
+| Review focus | Example | What to check |
+| --- | --- | --- |
+| Transcript accuracy | “आवाज़ मत बदलना।” | Preserve **मत**. The volume should stay unchanged. |
+| Code-switching | “VS Code खोलो और battery level बताओ।” | Keep both English terms in the transcript. The request contains two tasks, opening VS Code and reporting the battery level. |
+| Numbers and units | “ब्राइटनेस पंद्रह प्रतिशत कर दो।” | **पंद्रह** means 15. Confusing it with **पचास** would set the screen to 50%. |
+| Grammar and tone | “क्या आप फ़ाइल सेव करना चाहते हो?” | Preserve the speaker’s words in a transcript. For a polite assistant prompt, “क्या मैं फ़ाइल सेव कर दूँ?” is shorter and avoids assuming the user’s gender. |
+| Unclear speech | “ब्राइटनेस [unclear] प्रतिशत कर दो।” | If noise masks the number, ask “ब्राइटनेस कितने प्रतिशत कर दूँ?” before changing the setting. |
+
+[Listen to six annotated language review samples](https://portfolio-k02p.onrender.com/#samples) from my portfolio. These practice clips use synthetic voices and include a [Hindi transcript correction](https://portfolio-k02p.onrender.com/#negation) and a [Hinglish conversation](https://portfolio-k02p.onrender.com/#switch).
+
+## How Dobby processes a request
+
+1. **Capture speech or text.** [`common.py`](common.py) calibrates the microphone for ambient noise and transcribes speech with SpeechRecognition. [`gui.py`](gui.py) also accepts typed commands.
+2. **Prepare the transcript.** The interface shows the recognized text before applying [custom word mappings](config.py). For example, Dobby converts “v s code” to “vscode” internally so it can match the application name.
+3. **Choose an action.** [`agents/graph.py`](agents/graph.py) uses Gemini, LangChain and LangGraph to decide whether to answer directly or call a [Python tool](agents/tools.py). The graph can run independent tasks in parallel, request approval for sensitive actions and handle tool errors.
+4. **Respond.** The interface displays the response. Dobby uses `pyttsx3` for speech playback and [Gemini for translation](creation.py).
+
+Other desktop features include screen and image analysis, note search, saved preferences, reusable workflows, conversation summaries and a daily briefing.
+
+## Installation and setup
 
 ### 1. Prerequisites
 *   Windows 10 / 11 Operating System (due to system-specific automation tools)
@@ -72,38 +76,24 @@ TESSERACT_PATH=C:\Program Files\Tesseract-OCR\tesseract.exe
 
 You can also customize your default location and news feeds in `config.py`.
 
-## 🎮 Usage
+## Using Dobby
 
-Start Dobby using the multi-threaded GUI interface:
+Start the CustomTkinter desktop interface.
 
 ```bash
 python gui.py
 ```
 
-### Voice Commands
-Click **Wake Up**, or simply say **"Hey Dobby"**. Try some of these commands:
+Select **Wake Up / Sleep** or say **“Hey Dobby”** to start a voice interaction. You can also type a request and select **Send**.
 
-*   *"Good morning Dobby."* (Triggers the daily briefing)
-*   *"Set my screen brightness to 50% and mute the volume."*
-*   *"Open Chrome and search YouTube for Machine Learning tutorials."*
-*   *"What is open on my screen right now?"*
-*   *"Take a note that my favorite color is blue."* (Saves to long term memory)
-*   *"Turn off my computer."* (Will prompt for human-in-the-loop confirmation)
+- “Translate ‘The meeting starts at three’ into Hindi.”
+- “Tell me the time and check my battery.”
+- “Open Chrome and search YouTube for machine learning tutorials.”
+- “What’s on my screen right now?”
+- “Good morning, Dobby.”
 
-*If voice recognition struggles with background noise, you can type commands directly into the GUI textbox.*
-
-## 🧠 System Architecture Overview
-
-Dobby abandons linear scripting in favor of a **State Machine Graph** (LangGraph). The workflow is cyclical:
-1. **Supervisor Node**: Receives the state and decides if it needs tools.
-2. **Gatekeeper Node**: Intercepts sensitive tools and requests voice approval.
-3. **Executor Node**: Runs tools in parallel Python threads.
-4. **Error Handler**: Analyzes tool failures and feeds errors back to the Supervisor for self-correction.
-
-This separation of concerns allows Dobby to be infinitely scalable. Adding a new feature is as simple as writing a standard Python function and decorating it with `@tool`.
+For a side-by-side language check, try typing **“बैटरी कितनी बची है?”** and **“How much battery is left?”** Both requests should lead to the same battery check. Compare the action Dobby selects and the phrasing of each reply.
 
 ---
 
-<div align="center">
-  <p>Created by Prateek Mishra</p>
-</div>
+Created by [Prateek Mishra](https://github.com/Prateek-byte)
