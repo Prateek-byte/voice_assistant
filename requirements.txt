@@ -1,24 +1,29 @@
-# Dobby Voice Assistant — Dependencies
-# Core
+# Runtime dependencies; pyproject.toml uses this as the single source of truth.
+# Desktop and speech
+customtkinter>=5.2
+Pillow>=10
 pyttsx3>=2.90
 SpeechRecognition>=3.10
+PyAudio>=0.2.14
 pyautogui>=0.9
 psutil>=5.9
-keyboard>=0.13
 opencv-python>=4.8
 requests>=2.31
-pycaw>=20230407
-comtypes>=1.4
+pycaw>=20230407; sys_platform == "win32"
+comtypes>=1.4; sys_platform == "win32"
+pywin32>=306; sys_platform == "win32"
 python-dotenv>=1.0
 feedparser>=6.0
 google-genai>=1.0
 
 # LangGraph / LangChain (Agentic AI)
 langgraph>=0.4
-langchain>=0.3
 langchain-google-genai>=2.1
+langchain-openai>=0.3
+langchain-anthropic>=0.3
 langchain-core>=0.3
+typing_extensions>=4.8
 
-# Optional
+# Document and knowledge tools
 PyPDF2>=3.0
 wikipedia>=1.4

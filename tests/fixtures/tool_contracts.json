@@ -1,0 +1,323 @@
+{
+  "open_chrome": [],
+  "open_brave": [],
+  "open_file_manager": [],
+  "open_youtube": [],
+  "open_whatsapp": [],
+  "open_calculator": [],
+  "open_notepad": [],
+  "open_task_manager": [],
+  "open_settings": [],
+  "open_vs_code": [],
+  "open_command_prompt": [],
+  "open_powershell": [],
+  "open_control_panel": [],
+  "open_device_manager": [],
+  "open_display_settings": [],
+  "open_bluetooth_settings": [],
+  "open_ms_paint": [],
+  "smart_launch_app": [
+    {
+      "name": "app_name",
+      "annotation": "str",
+      "default": null,
+      "required": true
+    }
+  ],
+  "create_folder": [
+    {
+      "name": "folder_name",
+      "annotation": "str",
+      "default": null,
+      "required": true
+    }
+  ],
+  "open_folder": [
+    {
+      "name": "folder_name",
+      "annotation": "str",
+      "default": null,
+      "required": true
+    }
+  ],
+  "search_file": [
+    {
+      "name": "filename",
+      "annotation": "str",
+      "default": null,
+      "required": true
+    },
+    {
+      "name": "root_directory",
+      "annotation": "str",
+      "default": "'C:\\\\'",
+      "required": false
+    }
+  ],
+  "play_pause_media": [],
+  "next_track": [],
+  "previous_track": [],
+  "sing_a_song": [],
+  "volume_up": [],
+  "volume_down": [],
+  "mute_volume": [],
+  "unmute_volume": [],
+  "volume_full": [],
+  "volume_empty": [],
+  "increase_brightness": [],
+  "decrease_brightness": [],
+  "get_brightness": [],
+  "set_brightness_level": [
+    {
+      "name": "level",
+      "annotation": "int",
+      "default": null,
+      "required": true
+    }
+  ],
+  "google_search": [
+    {
+      "name": "query",
+      "annotation": "str",
+      "default": null,
+      "required": true
+    }
+  ],
+  "search_on_chrome": [
+    {
+      "name": "query",
+      "annotation": "str",
+      "default": null,
+      "required": true
+    }
+  ],
+  "search_youtube": [
+    {
+      "name": "query",
+      "annotation": "str",
+      "default": null,
+      "required": true
+    }
+  ],
+  "wikipedia_search": [
+    {
+      "name": "topic",
+      "annotation": "str",
+      "default": null,
+      "required": true
+    }
+  ],
+  "get_battery_level": [],
+  "get_cpu_usage": [],
+  "get_memory_usage": [],
+  "get_disk_usage": [],
+  "get_network_usage": [],
+  "tell_time": [],
+  "tell_date": [],
+  "time_in_city": [
+    {
+      "name": "city",
+      "annotation": "str",
+      "default": null,
+      "required": true
+    }
+  ],
+  "tell_joke": [],
+  "tell_random_fact": [],
+  "tell_random_quote": [],
+  "play_game": [],
+  "take_note": [],
+  "set_reminder": [],
+  "add_task": [
+    {
+      "name": "task_name",
+      "annotation": "str",
+      "default": null,
+      "required": true
+    }
+  ],
+  "remove_task": [
+    {
+      "name": "task_name",
+      "annotation": "str",
+      "default": null,
+      "required": true
+    }
+  ],
+  "read_tasks": [],
+  "clear_tasks": [],
+  "daily_briefing": [],
+  "write_on_notepad": [],
+  "take_screenshot": [],
+  "open_camera": [],
+  "switch_tab": [],
+  "maximize_window": [],
+  "minimize_window": [],
+  "start_coding": [],
+  "change_vs_code_folder": [],
+  "translate_text": [
+    {
+      "name": "text",
+      "annotation": "str",
+      "default": null,
+      "required": true
+    },
+    {
+      "name": "target_language",
+      "annotation": "str",
+      "default": null,
+      "required": true
+    }
+  ],
+  "define_word": [
+    {
+      "name": "word",
+      "annotation": "str",
+      "default": null,
+      "required": true
+    }
+  ],
+  "calculate": [
+    {
+      "name": "expression",
+      "annotation": "str",
+      "default": null,
+      "required": true
+    }
+  ],
+  "change_wallpaper": [
+    {
+      "name": "image_path",
+      "annotation": "str",
+      "default": null,
+      "required": true
+    }
+  ],
+  "read_pdf": [
+    {
+      "name": "pdf_path",
+      "annotation": "str",
+      "default": null,
+      "required": true
+    },
+    {
+      "name": "start_page",
+      "annotation": "int",
+      "default": "1",
+      "required": false
+    },
+    {
+      "name": "end_page",
+      "annotation": "int | None",
+      "default": "None",
+      "required": false
+    }
+  ],
+  "draw_house": [],
+  "who_created_you": [],
+  "who_are_you": [],
+  "system_shutdown": [],
+  "system_sleep": [],
+  "close_all_apps": [],
+  "empty_recycle_bin": [],
+  "lock_pc": [],
+  "close_current_window": [],
+  "toggle_wifi_on": [],
+  "toggle_wifi_off": [],
+  "save_memory": [
+    {
+      "name": "fact",
+      "annotation": "str",
+      "default": null,
+      "required": true
+    },
+    {
+      "name": "category",
+      "annotation": "str",
+      "default": "'general'",
+      "required": false
+    }
+  ],
+  "recall_memory": [
+    {
+      "name": "query",
+      "annotation": "str",
+      "default": null,
+      "required": true
+    }
+  ],
+  "list_all_memories": [],
+  "forget_memory": [
+    {
+      "name": "fact_substring",
+      "annotation": "str",
+      "default": null,
+      "required": true
+    }
+  ],
+  "analyze_screen": [
+    {
+      "name": "question",
+      "annotation": "str",
+      "default": "'Describe what you see on the screen.'",
+      "required": false
+    }
+  ],
+  "read_screen_text": [],
+  "create_workflow": [
+    {
+      "name": "name",
+      "annotation": "str",
+      "default": null,
+      "required": true
+    },
+    {
+      "name": "steps",
+      "annotation": "list[str]",
+      "default": null,
+      "required": true
+    }
+  ],
+  "run_workflow": [
+    {
+      "name": "name",
+      "annotation": "str",
+      "default": null,
+      "required": true
+    }
+  ],
+  "list_workflows": [],
+  "delete_workflow": [
+    {
+      "name": "name",
+      "annotation": "str",
+      "default": null,
+      "required": true
+    }
+  ],
+  "search_notes": [
+    {
+      "name": "query",
+      "annotation": "str",
+      "default": null,
+      "required": true
+    }
+  ],
+  "find_recent_notes": [
+    {
+      "name": "days_back",
+      "annotation": "int",
+      "default": "7",
+      "required": false
+    }
+  ],
+  "get_notes_summary": [],
+  "search_todos": [
+    {
+      "name": "query",
+      "annotation": "str",
+      "default": null,
+      "required": true
+    }
+  ]
+}

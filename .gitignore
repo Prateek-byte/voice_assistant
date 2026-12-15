@@ -1,5 +1,7 @@
 # Environment variables (API keys)
 .env
+.env.*
+!.env.example
 
 # Python
 __pycache__/
@@ -11,6 +13,16 @@ __pycache__/
 build/
 dist/
 *.spec
+!packaging/*.spec
+!archive/packaging/*.spec
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.tools/
+.coverage
+htmlcov/
 
 # IDE
 .vscode/
@@ -28,3 +40,6 @@ Desktop.ini
 # Dobby data files (personal data)
 user_memory.json
 workflows.json
+todo.json
+data/*
+!data/.gitkeep
